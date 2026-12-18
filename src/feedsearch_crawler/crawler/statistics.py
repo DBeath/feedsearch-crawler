@@ -47,7 +47,10 @@ class StreamingStats:
 
     count: int = 0
     sum_: float = 0.0
-    sum_squares: float = 0.0
+    # Welford's running mean and sum of squared differences from it: the textbook
+    # sum-of-squares formula loses all precision on large values and can go negative.
+    _mean: float = 0.0
+    _m2: float = 0.0
     min_: float = float("inf")
     max_: float = float("-inf")
 
@@ -55,7 +58,9 @@ class StreamingStats:
         """Add a value to the streaming statistics."""
         self.count += 1
         self.sum_ += value
-        self.sum_squares += value * value
+        delta = value - self._mean
+        self._mean += delta / self.count
+        self._m2 += delta * (value - self._mean)
         self.min_ = min(self.min_, value)
         self.max_ = max(self.max_, value)
 
@@ -66,12 +71,10 @@ class StreamingStats:
 
     @property
     def variance(self) -> float:
-        """Calculate variance."""
+        """Calculate the population variance."""
         if self.count < 2:
             return 0.0
-        mean_sq = (self.sum_ / self.count) ** 2
-        sq_mean = self.sum_squares / self.count
-        return sq_mean - mean_sq
+        return max(self._m2 / self.count, 0.0)
 
     @property
     def stddev(self) -> float:

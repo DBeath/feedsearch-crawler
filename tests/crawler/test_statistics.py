@@ -62,6 +62,28 @@ class TestStreamingStats:
         assert mean1 == 5.0
         assert mean2 == 10.0
 
+    def test_equal_values_have_zero_stddev(self):
+        """The sum-of-squares formula went slightly negative here and sqrt raised."""
+        stats = StreamingStats()
+        for _ in range(7):
+            stats.add(0.7)
+        assert stats.variance >= 0
+        assert stats.stddev == pytest.approx(0, abs=1e-9)
+
+    def test_variance_of_large_values(self):
+        """The sum-of-squares formula lost all precision here and returned 0."""
+        stats = StreamingStats()
+        for value in (1e9 + 1, 1e9 + 2, 1e9 + 3):
+            stats.add(value)
+        assert stats.variance == pytest.approx(2 / 3, rel=1e-6)
+
+    def test_population_variance(self):
+        stats = StreamingStats()
+        for value in (1, 2, 3, 4):
+            stats.add(value)
+        assert stats.variance == pytest.approx(1.25)
+        assert (stats.count, stats.sum_, stats.mean) == (4, 10, 2.5)
+
 
 class TestPercentileTracker:
     """Test percentile tracker."""

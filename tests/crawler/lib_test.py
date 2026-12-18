@@ -6,6 +6,7 @@ from feedsearch_crawler.crawler.lib import (
     CrawlerPriorityQueue,
     coerce_url,
     is_same_domain,
+    remove_www,
 )
 
 
@@ -38,6 +39,22 @@ def test_is_same_domain() -> None:
     assert is_same_domain("www.test.com", "test.com") is True
     assert is_same_domain("www.test.com", "feed.test.com") is True
     assert is_same_domain("test.www.test.com", "test.com") is False
+
+
+def test_is_same_domain_compares_whole_labels() -> None:
+    assert is_same_domain("example.com", "notexample.com") is False
+    assert is_same_domain("example.com", "example.com.evil.net") is False
+    assert is_same_domain("example.com", "sub.notexample.com") is False
+    assert is_same_domain("example.com", "a.b.example.com") is True
+    assert is_same_domain("example.com", "www.example.com") is True
+    assert is_same_domain("Example.com", "feeds.EXAMPLE.com") is True
+    assert is_same_domain(None, "example.com") is False
+
+
+def test_remove_www() -> None:
+    assert remove_www("www.example.com") == "example.com"
+    assert remove_www("wwwexample.com") == "wwwexample.com"
+    assert remove_www("example.www.com") == "example.www.com"
 
 
 @pytest.mark.asyncio

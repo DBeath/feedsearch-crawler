@@ -2,6 +2,7 @@ from yarl import URL
 from typing import Union
 
 from feedsearch_crawler.crawler import Item
+from feedsearch_crawler.crawler.lib import is_same_domain
 
 
 class Favicon(Item):
@@ -34,6 +35,6 @@ class Favicon(Item):
         return (
             bool(self.url)
             and bool(self.site_host)
-            and bool(self.site_host in host)
+            and is_same_domain(self.site_host, host)
             and (bool(self.data_uri) if requires_data_uri else True)
         )

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Domains are compared by whole labels: `example.com` no longer matches
+  `notexample.com` or `example.com.evil.net`. This affected `is_same_domain`
+  (redirects, link following), feed scoring (a feed on such a host was not
+  scored down as off-site), the site name and favicon given to a feed, and
+  which links count as one jump from the original domain. Host case is
+  ignored.
+- `StreamingStats` computes the variance with Welford's method. The
+  sum-of-squares formula returned 0 for large values and could go slightly
+  negative for equal ones, so `stddev` raised `ValueError: math domain error`.
+
+### Removed
+
+- `crawler.lib.parse_robots_txt`: unused (robots.txt rules are applied by the
+  robots middleware), and its pattern kept a leading space in every path.
+
 ### Changed
 
 - Hrefs that cannot be parsed as a URL (`at://did:plc:...`,

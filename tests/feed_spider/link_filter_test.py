@@ -111,3 +111,25 @@ def test_is_podcast_querystring() -> None:
     assert (
         lf.is_querystring_matching(URL("test.com?podcasts=test"), podcast_regex) is True
     )
+
+
+def test_is_valid_filetype_ignores_case() -> None:
+    assert not lf.is_valid_filetype("https://example.com/image.JPG")
+    assert lf.is_valid_filetype("https://example.com/feed.XML")
+
+
+def jump(history: list, url: str) -> bool:
+    from feedsearch_crawler.crawler.response import Response
+
+    response = Response(url=history[-1], method="GET", history=history)
+    return lf.is_one_jump_from_original_domain(URL(url), response)
+
+
+def test_is_one_jump_from_original_domain() -> None:
+    original, feedhost = URL("https://test.com"), URL("https://feedhost.com")
+    assert jump([original], "https://feedhost.com/feed")
+    assert jump([original, URL("https://test.com/a")], "https://feeds.test.com/rss")
+    # Already one jump away: stop there
+    assert not jump([original, feedhost], "https://feedhost.com/feeds")
+    # Not a subdomain, though the name contains the original's
+    assert not jump([original, feedhost], "https://nottest.com/feed")

@@ -8,7 +8,7 @@ from w3lib.url import url_query_cleaner
 from yarl import URL
 
 from feedsearch_crawler.crawler import Response, Request
-from feedsearch_crawler.crawler.lib import parse_href_to_url
+from feedsearch_crawler.crawler.lib import is_same_domain, parse_href_to_url
 from feedsearch_crawler.feed_spider.regexes import (
     feedlike_regex,
     podcast_regex,
@@ -190,7 +190,7 @@ class LinkFilter:
             return True
 
         # URL is sub-domain
-        if response.history[0].host in url.host:
+        if is_same_domain(response.history[0].host, url.host):
             return True
 
         # URL domain and current Response domain are different from original domain

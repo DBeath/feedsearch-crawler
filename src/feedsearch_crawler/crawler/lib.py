@@ -294,7 +294,10 @@ def remove_www(host: str) -> str:
 
 def is_same_domain(root_domain: Union[str, None], url_domain: Union[str, None]) -> bool:
     """
-    Check if the url domain is the same or a subdomain of the root domain.
+    Check if the url domain is the same as the root domain or a subdomain of it.
+
+    A leading www. on the root domain is ignored. Labels are compared whole, so
+    notexample.com is not example.com, and neither is example.com.evil.net.
 
     :param root_domain: Original root domain of this crawl
     :param url_domain: Domain of the url to filter
@@ -302,48 +305,9 @@ def is_same_domain(root_domain: Union[str, None], url_domain: Union[str, None]) 
     """
     if not root_domain or not url_domain:
         return False
-    return remove_www(root_domain) in url_domain
-
-
-def parse_robots_txt(robots_txt: str, user_agent: str) -> List[str]:
-    """
-    Parses a robots.txt file and returns a list of disallowed paths.
-
-    Args:
-      robots_txt: The robots.txt file, as a string.
-
-    Returns:
-      A list of the the paths that are not allowed to be crawled.
-    """
-    # Create a regex pattern to match the "Disallow" lines in the robots.txt file
-    disallow_pattern = re.compile(r"^Disallow:\.*(.*)$", re.MULTILINE)
-
-    # Create a list to store the disallowed paths
-    disallowed_paths: List[str] = []
-
-    # Split the robots.txt file into lines
-    lines = robots_txt.split("\n")
-
-    # Flag to indicate whether we're currently in the section of the file that applies to our user-agent
-    in_our_section = False
-
-    # Loop through each line of the robots.txt file
-    for line in lines:
-        # If this line is the start of a section for a user-agent, check if it's our user-agent
-        if line.startswith("User-agent:"):
-            # Check if this user-agent section applies to our user-agent
-            in_our_section = line.strip().endswith(user_agent) or line.strip().endswith(
-                "*"
-            )
-        # If this line is a "Disallow" line and we're currently in our user-agent section,
-        # add the disallowed path to our list
-        elif in_our_section:
-            disallowed = disallow_pattern.match(line)
-            if disallowed:
-                disallowed_paths.append(disallowed.group(1))
-
-    # Return the list of disallowed paths
-    return disallowed_paths
+    root = remove_www(root_domain.lower())
+    url_domain = url_domain.lower()
+    return url_domain == root or url_domain.endswith("." + root)
 
 
 def parse_sitemap(sitemap_xml: str) -> List[str]:

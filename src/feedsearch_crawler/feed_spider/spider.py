@@ -6,7 +6,7 @@ import bs4
 from yarl import URL
 
 from feedsearch_crawler.crawler import Crawler, Item, Request, Response
-from feedsearch_crawler.crawler.lib import parse_href_to_url
+from feedsearch_crawler.crawler.lib import is_same_domain, parse_href_to_url
 from feedsearch_crawler.exceptions import ErrorType, SearchError
 from feedsearch_crawler.feed_spider.dupefilter import NoQueryDupeFilter
 from feedsearch_crawler.feed_spider.favicon import Favicon
@@ -220,7 +220,12 @@ class FeedsearchSpider(Crawler):
         for feed in self.items:
             # Check each SiteMeta for a url host match
             site_meta = next(
-                (x for x in self.site_metas if x.host in URL(feed.url).host), None
+                (
+                    x
+                    for x in self.site_metas
+                    if is_same_domain(x.host, URL(feed.url).host)
+                ),
+                None,
             )
             if site_meta:
                 feed.site_url = site_meta.url

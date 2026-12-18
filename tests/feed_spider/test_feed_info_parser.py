@@ -480,6 +480,20 @@ class TestHelperMethods:
 
         assert item.score > 0
 
+    def test_score_item_other_domain_scores_lower(self, feed_parser):
+        """A feed on another domain loses 20, also when its name contains the original's."""
+        original_url = URL("https://example.com")
+        scores = {}
+        for host in ("cdn.example.com", "notexample.com", "other.com"):
+            item = FeedInfo(url=URL(f"https://{host}/rss.xml"))
+            feed_parser.score_item(item, original_url)
+            scores[host] = item.score
+        assert (
+            scores["notexample.com"]
+            == scores["other.com"]
+            == scores["cdn.example.com"] - 20
+        )
+
     def test_validate_self_url(self, feed_parser):
         """Test self URL validation."""
         item = FeedInfo(

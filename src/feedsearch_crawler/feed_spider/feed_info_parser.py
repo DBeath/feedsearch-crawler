@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 from yarl import URL
 
 from feedsearch_crawler.crawler import ItemParser, Request, Response, to_string
-from feedsearch_crawler.crawler.lib import headers_to_dict, remove_www
+from feedsearch_crawler.crawler.lib import headers_to_dict, is_same_domain
 from feedsearch_crawler.feed_spider.favicon import Favicon
 from feedsearch_crawler.feed_spider.feed_info import FeedInfo
 from feedsearch_crawler.feed_spider.lib import (
@@ -616,9 +616,7 @@ class FeedInfoParser(ItemParser):
         # -- Score Decrement --
 
         if original_url:
-            host = remove_www(original_url.host)
-
-            if host not in item.url.host:
+            if not is_same_domain(original_url.host, item.url.host):
                 score -= 20
 
         # Decrement the score by every extra path in the url
